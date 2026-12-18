@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sabor no Mapa • Guia gastronômico</title>
+    <meta name="theme-color" content="#faf9f6" />
+    <link href="./app.css" rel="stylesheet" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23d64424'/%3E%3Ctext x='10' y='29' font-size='26' fill='white'%3ES%3C/text%3E%3C/svg%3E"
+    />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <!--icons-->
+    </svg>
+    <header>
+      <a class="brand" href="./"
+        ><span data-icon="utensils-crossed"></span>Sabor no Mapa</a
+      >
+      <nav aria-label="Seções">
+        <button data-tab="all" class="active">
+          <i data-icon="compass"></i>Explorar
+        </button>
+        <button data-tab="saved"><i data-icon="heart"></i>Salvos</button>
+        <button data-tab="mine"><i data-icon="store"></i>Meus locais</button>
+      </nav>
+      <div class="account">
+        <button id="add" aria-label="Adicionar local" class="primary">
+          <i data-icon="plus"></i><span>Adicionar local</span>
+        </button>
+        <button id="user" aria-label="Minha conta" class="round">
+          <i data-icon="user"></i>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section id="catalog">
+        <div id="heading">
+          <button id="center">
+            <i data-icon="map-pin"></i><span>Cajazeiras, PB</span
+            ><i data-icon="chevron-down"></i>
+          </button>
+          <h1>Onde comer<span>?</span></h1>
+          <div class="row">
+            <label id="search"
+              ><i data-icon="search"></i
+              ><input
+                type="search"
+                id="term"
+                placeholder="Buscar por nome, cozinha ou endereço"
+                aria-label="Buscar restaurantes"
+                maxlength="130"
+            /></label>
+            <button class="outline" id="filter">
+              <i data-icon="sliders-horizontal"></i>Filtros
+            </button>
+          </div>
+          <div id="chips" aria-label="Tipos de cozinha"></div>
+          <div class="row summary">
+            <strong id="count" role="status">Buscando locais…</strong
+            ><select id="order" aria-label="Ordenar por">
+              <option value="near">Mais próximos</option>
+              <option value="name">Nome de A a Z</option>
+              <option value="price">Menor preço</option>
+            </select>
+          </div>
+        </div>
+        <div id="cards"></div>
+        <p id="note">
+          Os locais de exemplo são fictícios. Distâncias em linha reta.
+        </p>
+      </section>
+      <section id="geography" aria-label="Mapa de restaurantes">
+        <div id="map"></div>
+        <button class="float" id="area">
+          <i data-icon="search"></i>Buscar nesta área
+        </button>
+        <button
+          class="float round"
+          id="gps"
+          aria-label="Usar minha localização"
+          title="Usar minha localização"
+        >
+          <i data-icon="locate-fixed"></i>
+        </button>
+        <div id="tileError" hidden>
+          Mapa indisponível. Verifique sua conexão.
+        </div>
+      </section>
+    </main>
+    <button class="float" id="toggle"></button>
+    <dialog id="modal"></dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>
