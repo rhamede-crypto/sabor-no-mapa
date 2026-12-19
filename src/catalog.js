@@ -1,9 +1,14 @@
-import { randomUUID } from "node:crypto";
+import { EncryptJWT, jwtDecrypt } from "jose";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { ensure, validate, nearQuery } from "../public/domain.js";
 
 // A versão separa resultados de antes e depois de uma escrita. Entradas antigas expiram.
 export function catalog(collection, cache, photos) {
-  const versionKey = "sabor:v1:catalog";
+  const versionKey = "sabor:v2:catalog";
+  // Uma reinicialização descarta as chaves locais e provoca novas leituras no Atlas.
+  const lookupKey = randomBytes(32);
+  const contentKey = randomBytes(32);
+  let localVersion = randomUUID();
   async function safe(fn) {
     if (cache?.isReady)
       try {
@@ -13,7 +18,8 @@ export function catalog(collection, cache, photos) {
       }
   }
   async function invalidate() {
-    await safe(() => cache.set(versionKey, randomUUID()));
+    localVersion = randomUUID();
+    await safe(() => cache.set(versionKey, localVersion));
   }
   async function discard(photo) {
     try {
@@ -32,14 +38,33 @@ export function catalog(collection, cache, photos) {
         cache: "PRIVATE",
       };
     const query = nearQuery(lng, lat, radius);
-    const v = await safe(() => cache.get(versionKey));
-    const key = ["sabor:v1:near", v || "initial", lng, lat, radius].join(":");
-    const hit = await safe(() => cache.get(key));
-    if (hit) return { rows: JSON.parse(hit), cache: "HIT" };
+    const version = await safe(() => cache.get(versionKey));
+    // A chave do Redis não contém a posição pesquisada. O conteúdo inclui o
+    // proprietário e fica protegido mesmo em um banco de cache compartilhado.
+    const digest = createHmac("sha256", lookupKey)
+      .update(JSON.stringify([localVersion, version, lng, lat, radius]))
+      .digest("hex");
+    const key = "sabor:v2:near:" + digest;
+    const hit = await safe(async () => {
+      const data = await cache.get(key);
+      if (!data) return;
+      const { payload } = await jwtDecrypt(data, contentKey, {
+        audience: key,
+        keyManagementAlgorithms: ["dir"],
+        contentEncryptionAlgorithms: ["A256GCM"],
+      });
+      return payload.rows;
+    });
+    if (hit) return { rows: hit, cache: "HIT" };
     const rows = await collection.find(query).limit(100).toArray();
-    const stored = await safe(() =>
-      cache.set(key, JSON.stringify(rows), { EX: 60 }),
-    );
+    const stored = await safe(async () => {
+      const data = await new EncryptJWT({ rows })
+        .setProtectedHeader({ alg: "dir", enc: "A256GCM" })
+        .setExpirationTime("60s")
+        .setAudience(key)
+        .encrypt(contentKey);
+      return cache.set(key, data, { EX: 60 });
+    });
     return { rows, cache: stored ? "MISS" : "BYPASS" };
   }
   async function save(input, owner, id) {

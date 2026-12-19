@@ -46,7 +46,7 @@ const examples = [
     "Japonesa",
     "$$$",
     "Rua das Flores, 103",
-    -6.8879,
+    -6.8851,
     -38.5687,
     "Combinados de sashimi, nigiri e maki preparados na hora.",
     "1579871494447-9811cf80d66c",

@@ -23,11 +23,11 @@ test("busca, salvos, cadastro, edição e exclusão", async ({ page }) => {
       .toBuffer(),
   });
   await page.locator("#mini").click({ position: { x: 60, y: 90 } });
-  await button("Salvar local").click();
+  await page.locator("dialog button[type=submit]").click();
   await page.getByText("Cantina da Praça", { exact: true }).click();
   await button("Editar").click();
   await page.locator("[name=name]").fill("Cantina Nova");
-  await button("Salvar local").click();
+  await page.locator("dialog button[type=submit]").click();
   await page.reload();
   await button("Meus locais").click();
   await page.getByText("Cantina Nova", { exact: true }).click();
